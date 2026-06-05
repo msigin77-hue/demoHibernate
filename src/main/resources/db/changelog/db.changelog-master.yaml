@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: netology
+      changes:
+        - sqlFile:
+            path: db/changelog/v1/v1-create-person-table.sql
+            splitStatements: true
+            stripComments: true

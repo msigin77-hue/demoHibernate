@@ -1,28 +1,31 @@
 package ru.netology.demoHibernate.repository;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.netology.demoHibernate.entity.Person;
+import ru.netology.demoHibernate.entity.PersonId;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Repository
-public class PersonRepository {
+public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    // 1. Поиск по городу
+    List<Person> findByCityOfLiving(String city);
 
-    public List<Person> getPersonsByCity(String city) {
-        // Получаем всех пользователей из базы данных через Hibernate (EntityManager)
-        TypedQuery<Person> query = entityManager.createQuery("SELECT p FROM Person p", Person.class);
-        List<Person> allPersons = query.getResultList();
+    // 2. Поиск по возрасту через составной ключ
+    List<Person> findById_AgeLessThanOrderById_AgeAsc(int age);
 
-        // Фильтруем пользователей по городу в коде
-        return allPersons.stream()
-                .filter(person -> person.getCityOfLiving() != null && person.getCityOfLiving().equals(city))
-                .collect(Collectors.toList());
-    }
+    // 3. Поиск по имени и фамилии через составной ключ
+    Optional<Person> findById_NameAndId_Surname(String name, String surname);
+
+    // 4. Поиск по диапазону возраста
+    List<Person> findById_AgeBetween(int minAge, int maxAge);
+
+    // 4. Альтернативный вариант - через @Query
+    @Query("SELECT p FROM Person p WHERE p.id.age BETWEEN :minAge AND :maxAge ORDER BY p.id.age ASC")
+    List<Person> findPersonsByAgeBetween(@Param("minAge") int minAge, @Param("maxAge") int maxAge);
 }
